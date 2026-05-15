@@ -1,0 +1,42 @@
+[
+  {
+    "businessId": "BUS9287",
+    "businessName": "ATANA",
+    "businessType": "viatu",
+    "username": "atana",
+    "whatsapp": "0760819956",
+    "whatsappConnected": false,
+    "whatsappMethod": null,
+    "password": "$2b$10$At0McgJktGYMz9SKX3cYEeEqZ6fWjjL6yU2OI5olyrNbzWDcmXvGO"
+  },
+  {
+    "businessId": "BUS32057",
+    "username": "nah",
+    "password": "$2b$10$MRDTyS4MYj6xfANt9Nrh3.uiBI7PS29Lc30EdCn3nXu5sRd2ePVEK"
+  },
+  {
+    "businessId": "BUS219779",
+    "username": "nasra",
+    "password": "$2b$10$EgA.bBbmo6J6qnDR2j653u7dZik6LFt2/haGZOY7Q9/zCDDBlj9PC"
+  },
+  {
+    "businessId": "BUS563761",
+    "username": "RASUL",
+    "password": "$2b$10$lqm5C/tbYLNID66x2qK2u.vC11T8YFCiqPnZAGDtc/lThmAWypvGu"
+  },
+  {
+    "businessId": "BUS59125",
+    "username": "JB",
+    "password": "$2b$10$aYLvlY8qw.jK/Fws7Ljg3O/b1hmN0uJdhxDOp25HQZd9z9B0NlAlK"
+  },
+  {
+    "businessId": "BUS314285",
+    "username": "JK",
+    "password": "$2b$10$XuiJ2qL/ZlBTybH.mSnFaOuphPBHm7kY3wMGLtE9dDOayFaA5w4ve"
+  },
+  {
+    "businessId": "BUS749584",
+    "username": "jay",
+    "password": "$2b$10$HGJph8b.1g6VAOJ4Y/urse5JkVoZ2eMuKJhaDK5042ivABDij4AgW"
+  }
+]

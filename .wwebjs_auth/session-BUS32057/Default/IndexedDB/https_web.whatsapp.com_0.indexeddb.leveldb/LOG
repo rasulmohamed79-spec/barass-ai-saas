@@ -1,0 +1,33 @@
+2026/05/13-11:08:38.292 1d28 Creating DB C:\Users\User\barass-saas\.wwebjs_auth\session-BUS32057\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb since it was missing.
+2026/05/13-11:08:38.371 1d28 Reusing MANIFEST C:\Users\User\barass-saas\.wwebjs_auth\session-BUS32057\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb/MANIFEST-000001
+2026/05/13-11:10:00.142 3a00 Level-0 table #5: started
+2026/05/13-11:10:00.214 3a00 Level-0 table #5: 1062853 bytes OK
+2026/05/13-11:10:00.269 3a00 Delete type=0 #3
+2026/05/13-11:10:22.111 3a00 Level-0 table #7: started
+2026/05/13-11:10:22.246 3a00 Level-0 table #7: 1189849 bytes OK
+2026/05/13-11:10:22.282 1d28 Current memtable full; waiting...
+2026/05/13-11:10:22.291 3a00 Delete type=0 #4
+2026/05/13-11:10:22.292 3a00 Level-0 table #9: started
+2026/05/13-11:10:22.347 3a00 Level-0 table #9: 907321 bytes OK
+2026/05/13-11:10:22.421 3a00 Delete type=0 #6
+2026/05/13-11:10:22.630 26c8 Compacting 1@0 + 1@1 files
+2026/05/13-11:10:22.714 26c8 Generated table #10@0: 39429 keys, 1428724 bytes
+2026/05/13-11:10:22.714 26c8 Compacted 1@0 + 1@1 files => 1428724 bytes
+2026/05/13-11:10:22.740 26c8 compacted to: files[ 0 1 1 0 0 0 0 ]
+2026/05/13-11:10:22.740 26c8 Delete type=2 #7
+2026/05/13-11:10:22.740 26c8 Delete type=2 #9
+2026/05/13-11:10:24.297 3a00 Compacting 1@1 + 1@2 files
+2026/05/13-11:10:24.466 3a00 Generated table #11@1: 27412 keys, 1668068 bytes
+2026/05/13-11:10:24.466 3a00 Compacted 1@1 + 1@2 files => 1668068 bytes
+2026/05/13-11:10:24.490 3a00 compacted to: files[ 0 0 1 0 0 0 0 ]
+2026/05/13-11:10:24.491 3a00 Delete type=2 #5
+2026/05/13-11:10:24.491 3a00 Delete type=2 #10
+2026/05/13-11:11:00.251 3cec Level-0 table #13: started
+2026/05/13-11:11:00.313 3cec Level-0 table #13: 1056672 bytes OK
+2026/05/13-11:11:00.339 3cec Delete type=0 #8
+2026/05/13-11:11:01.279 3cec Compacting 1@1 + 1@2 files
+2026/05/13-11:11:01.445 3cec Generated table #14@1: 37953 keys, 1957369 bytes
+2026/05/13-11:11:01.445 3cec Compacted 1@1 + 1@2 files => 1957369 bytes
+2026/05/13-11:11:01.470 3cec compacted to: files[ 0 0 1 0 0 0 0 ]
+2026/05/13-11:11:01.471 3cec Delete type=2 #11
+2026/05/13-11:11:01.471 3cec Delete type=2 #13
