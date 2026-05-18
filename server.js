@@ -3,200 +3,106 @@ const session = require("express-session");
 
 const app = express();
 
-/* ================= CONFIG ================= */
+/* ================= MIDDLEWARE ================= */
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 app.use(session({
-secret: "BARASS_AI_SECRET",
-resave: false,
-saveUninitialized: true
+  secret: "BARASS_FINAL_SECRET",
+  resave: false,
+  saveUninitialized: true
 }));
 
 /* ================= DATABASE ================= */
 
-const users = [];
-const businesses = [];
-const products = [];
-const orders = [];
-const notifications = [];
-const activities = [];
-const chats = [];
+const DB = {
+  users: [],
+  products: [],
+  orders: [],
+  notifications: [],
+  activities: []
+};
+
+/* ================= WHATSAPP MOCK SAFE ENGINE ================= */
+
+let WA = {
+  pairingCode: null,
+  connected: false
+};
 
 /* ================= AUTH ================= */
 
-function auth(req,res,next){
-
-if(!req.session.user){
-return res.redirect("/");
-}
-
-next();
-
+function auth(req, res, next) {
+  if (!req.session.user) return res.redirect("/");
+  next();
 }
 
 /* ================= HOME ================= */
 
-app.get("/",(req,res)=>{
+app.get("/", (req, res) => {
 
 res.send(`
-
 <!DOCTYPE html>
 <html>
 <head>
-
-<title>BARASS AUTOMATION SERVICE</title>
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-
+<title>BARASS LOGIN</title>
 <style>
-
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:Arial,sans-serif;
-}
-
 body{
+margin:0;
 height:100vh;
 display:flex;
 justify-content:center;
 align-items:center;
-background:
-radial-gradient(circle at top,#0f172a,#020617);
-overflow:hidden;
+background:#020617;
 color:white;
+font-family:Arial;
 }
-
-/* BACKGROUND */
-
-.bg1,.bg2{
-position:absolute;
-border-radius:50%;
-filter:blur(180px);
-opacity:0.18;
-}
-
-.bg1{
-width:450px;
-height:450px;
-background:#22c55e;
-top:-120px;
-left:-120px;
-}
-
-.bg2{
-width:450px;
-height:450px;
-background:#06b6d4;
-bottom:-120px;
-right:-120px;
-}
-
-/* CARD */
-
 .card{
-position:relative;
-z-index:2;
-width:400px;
-padding:35px;
-border-radius:28px;
+width:350px;
+padding:30px;
 background:rgba(255,255,255,0.06);
-backdrop-filter:blur(25px);
-border:1px solid rgba(255,255,255,0.08);
-box-shadow:0 20px 45px rgba(0,0,0,0.45);
+border-radius:20px;
 }
-
-.logo{
-font-size:34px;
-font-weight:bold;
-margin-bottom:8px;
-}
-
-.sub{
-opacity:0.75;
-margin-bottom:25px;
-}
-
-input,select{
+input{
 width:100%;
-padding:15px;
-margin-top:15px;
+padding:12px;
+margin-top:10px;
+border-radius:10px;
 border:none;
-border-radius:14px;
 background:#111827;
 color:white;
-outline:none;
-font-size:15px;
 }
-
 button{
 width:100%;
-padding:15px;
-margin-top:18px;
+padding:12px;
+margin-top:15px;
 border:none;
-border-radius:14px;
+border-radius:10px;
 background:linear-gradient(90deg,#22c55e,#06b6d4);
 color:white;
-font-size:16px;
 font-weight:bold;
-cursor:pointer;
-transition:0.3s;
 }
-
-button:hover{
-transform:scale(1.03);
-}
-
-a{
-color:#22c55e;
-text-decoration:none;
-}
-
-.footer{
-margin-top:20px;
-text-align:center;
-opacity:0.8;
-}
-
+a{color:#22c55e}
 </style>
 </head>
-
 <body>
 
-<div class="bg1"></div>
-<div class="bg2"></div>
-
 <div class="card">
-
-<div class="logo">🚀 BARASS</div>
-
-<div class="sub">
-AI AUTOMATION SERVICE
-</div>
+<h2>🚀 BARASS LOGIN</h2>
 
 <form method="POST" action="/login">
-
 <input name="email" placeholder="Email">
-
-<input type="password" name="password" placeholder="Password">
-
+<input name="password" type="password" placeholder="Password">
 <button>LOGIN</button>
-
 </form>
 
-<div class="footer">
-No account?
-<a href="/signup">Signup</a>
-</div>
+<p>No account? <a href="/signup">Create account</a></p>
 
 </div>
 
 </body>
 </html>
-
 `);
 
 });
@@ -206,112 +112,80 @@ No account?
 app.get("/signup",(req,res)=>{
 
 res.send(`
-
 <!DOCTYPE html>
 <html>
 <head>
-
 <title>Signup</title>
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-
 <style>
-
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:Arial;
-}
-
 body{
-height:100vh;
+background:#020617;
+color:white;
 display:flex;
 justify-content:center;
 align-items:center;
-background:#020617;
-color:white;
-padding:20px;
+height:100vh;
+font-family:Arial;
 }
-
 .card{
-width:420px;
-padding:35px;
-border-radius:25px;
-background:rgba(255,255,255,0.05);
-backdrop-filter:blur(20px);
+width:360px;
+padding:30px;
+background:rgba(255,255,255,0.06);
+border-radius:20px;
 }
-
-input,select{
+input{
 width:100%;
-padding:15px;
-margin-top:14px;
+padding:12px;
+margin-top:10px;
+border-radius:10px;
 border:none;
-border-radius:14px;
 background:#111827;
 color:white;
 }
-
+small{
+color:#9ca3af;
+display:block;
+margin-top:5px;
+}
 button{
 width:100%;
-padding:15px;
-margin-top:18px;
+padding:12px;
+margin-top:15px;
 border:none;
-border-radius:14px;
+border-radius:10px;
 background:linear-gradient(90deg,#22c55e,#06b6d4);
 color:white;
 font-weight:bold;
-cursor:pointer;
 }
-
-a{
-color:#22c55e;
-text-decoration:none;
-}
-
 </style>
-
 </head>
-
 <body>
 
 <div class="card">
 
-<h1>Create Business Account</h1>
+<h2>🟢 Create Business Account</h2>
 
 <form method="POST" action="/signup">
 
-<input name="email" placeholder="Email">
+<input name="email" placeholder="Email" required>
+<small>👉 Utatumia hii ku-login</small>
 
-<input type="password" name="password" placeholder="Password">
+<input name="password" type="password" placeholder="Password" required>
+<small>👉 Usisahau password yako</small>
 
-<input name="businessName" placeholder="Business Name">
-
-<select name="businessType">
-
-<option>Fashion</option>
-<option>Shoes</option>
-<option>Electronics</option>
-<option>Cosmetics</option>
-<option>General Store</option>
-
-</select>
+<input name="businessName" placeholder="Business Name" required>
+<small>👉 Jina la biashara yako (itaonekana dashboard)</small>
 
 <input name="phone" placeholder="Phone Number">
+<small>👉 Optional: kwa mawasiliano</small>
 
 <button>SIGNUP</button>
 
 </form>
 
-<br>
-
-<a href="/">← Back</a>
-
 </div>
 
 </body>
 </html>
-
 `);
 
 });
@@ -320,533 +194,174 @@ text-decoration:none;
 
 app.post("/signup",(req,res)=>{
 
-const userId =
-"BARASS-" +
-Math.floor(Math.random()*999999);
-
-const user = {
-id:userId,
+DB.users.push({
+id:"BARASS-"+Date.now(),
 email:req.body.email,
 password:req.body.password,
 businessName:req.body.businessName,
-businessType:req.body.businessType,
 phone:req.body.phone
-};
-
-users.push(user);
-
-businesses.push({
-owner:userId,
-name:req.body.businessName,
-type:req.body.businessType
 });
 
-notifications.push("👤 New business joined");
-activities.push("New signup created");
+DB.activities.push("New user registered");
 
 res.redirect("/");
-
 });
 
 /* ================= LOGIN ================= */
 
 app.post("/login",(req,res)=>{
 
-const user = users.find(u=>
-u.email===req.body.email &&
-u.password===req.body.password
+const user = DB.users.find(u =>
+u.email === req.body.email &&
+u.password === req.body.password
 );
 
-if(!user){
-return res.send("❌ Invalid Login");
-}
+if(!user) return res.send("❌ Invalid login");
 
 req.session.user = user;
-
-activities.push("User logged in");
 
 res.redirect("/dashboard");
 
 });
 
-/* ================= DASHBOARD ================= */
+/* ================= DASHBOARD (LEGEND UI ORIGINAL STYLE) ================= */
 
-app.get("/dashboard",auth,(req,res)=>{
+app.get("/dashboard", auth, (req,res)=>{
 
 const user = req.session.user;
 
-const myProducts =
-products.filter(p=>p.owner===user.id);
-
-const myOrders =
-orders.filter(o=>o.owner===user.id);
+const myProducts = DB.products.filter(p=>p.owner===user.id);
 
 res.send(`
-
 <!DOCTYPE html>
 <html>
 <head>
-
-<title>BARASS DASHBOARD</title>
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-
+<title>DASHBOARD</title>
 <style>
 
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:Arial;
-}
-
 body{
+margin:0;
 background:#030712;
 color:white;
+font-family:Arial;
 display:flex;
-overflow-x:hidden;
 }
-
-/* SIDEBAR */
 
 .sidebar{
-width:270px;
+width:250px;
 height:100vh;
+background:#0f172a;
+padding:20px;
 position:fixed;
-left:0;
-top:0;
-background:rgba(15,23,42,0.96);
-backdrop-filter:blur(25px);
-padding:22px;
-transition:0.3s;
-border-right:1px solid rgba(255,255,255,0.06);
-overflow:auto;
-z-index:999;
-}
-
-.sidebar.hide{
-transform:translateX(-100%);
-}
-
-.logo{
-font-size:26px;
-font-weight:bold;
-margin-bottom:30px;
-color:#22c55e;
-}
-
-.menu-title{
-opacity:0.5;
-margin-top:20px;
-margin-bottom:10px;
-font-size:13px;
 }
 
 .sidebar a{
-display:flex;
-align-items:center;
-gap:12px;
-padding:15px;
-margin-top:12px;
-border-radius:16px;
-text-decoration:none;
+display:block;
+padding:12px;
+margin-top:10px;
+background:#111827;
 color:white;
-transition:0.3s;
-background:rgba(255,255,255,0.03);
+text-decoration:none;
+border-radius:10px;
 }
-
-.sidebar a:hover{
-background:linear-gradient(90deg,#22c55e,#06b6d4);
-transform:translateX(5px);
-}
-
-/* MAIN */
 
 .main{
-margin-left:270px;
+margin-left:260px;
 padding:20px;
 width:100%;
 }
 
-/* TOPBAR */
-
-.topbar{
-height:75px;
-background:rgba(15,23,42,0.9);
-backdrop-filter:blur(25px);
-border:1px solid rgba(255,255,255,0.05);
-border-radius:20px;
-display:flex;
-justify-content:space-between;
-align-items:center;
-padding:0 20px;
-margin-bottom:25px;
-}
-
-.left-top{
-display:flex;
-align-items:center;
+.grid{
+display:grid;
+grid-template-columns:repeat(4,1fr);
 gap:15px;
 }
 
-.menu-btn{
-font-size:30px;
-cursor:pointer;
-}
-
-.search{
-width:320px;
-padding:13px;
-border:none;
-border-radius:14px;
-background:#111827;
-color:white;
-outline:none;
-}
-
-.profile{
-display:flex;
-align-items:center;
-gap:12px;
-}
-
-.avatar{
-width:45px;
-height:45px;
-border-radius:50%;
-background:linear-gradient(90deg,#22c55e,#06b6d4);
-display:flex;
-justify-content:center;
-align-items:center;
-font-weight:bold;
-}
-
-/* ALERT */
-
-.alert{
-background:linear-gradient(90deg,#22c55e,#06b6d4);
-padding:14px 18px;
-border-radius:15px;
-font-weight:bold;
-margin-bottom:20px;
-display:inline-block;
-}
-
-/* GRID */
-
-.grid{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-gap:20px;
-}
-
 .card{
-background:rgba(255,255,255,0.05);
-backdrop-filter:blur(20px);
-padding:22px;
-border-radius:24px;
-position:relative;
-overflow:hidden;
-border:1px solid rgba(255,255,255,0.05);
+background:#111827;
+padding:20px;
+border-radius:15px;
 }
-
-.card::before{
-content:"";
-position:absolute;
-width:140px;
-height:140px;
-background:rgba(34,197,94,0.12);
-border-radius:50%;
-top:-40px;
-right:-40px;
-}
-
-.big{
-font-size:35px;
-font-weight:bold;
-color:#22c55e;
-margin-bottom:8px;
-}
-
-/* BOX */
 
 .box{
-margin-top:25px;
-padding:25px;
-background:rgba(255,255,255,0.05);
-border-radius:24px;
-backdrop-filter:blur(20px);
-border:1px solid rgba(255,255,255,0.05);
+background:#111827;
+padding:20px;
+margin-top:20px;
+border-radius:15px;
 }
 
-/* FORM */
-
-input,select{
+input,button{
 width:100%;
-padding:14px;
-margin-top:12px;
+padding:10px;
+margin-top:10px;
+border-radius:10px;
 border:none;
-border-radius:12px;
-background:#111827;
-color:white;
-outline:none;
 }
 
 button{
-padding:14px 20px;
-margin-top:15px;
-border:none;
-border-radius:14px;
 background:linear-gradient(90deg,#22c55e,#06b6d4);
 color:white;
-font-weight:bold;
-cursor:pointer;
-}
-
-/* TABLE */
-
-table{
-width:100%;
-margin-top:20px;
-border-collapse:collapse;
-}
-
-th{
-background:#111827;
-padding:15px;
-text-align:left;
-}
-
-td{
-padding:15px;
-border-bottom:1px solid rgba(255,255,255,0.05);
-}
-
-.activity{
-padding:12px;
-margin-top:10px;
-border-radius:12px;
-background:#111827;
-}
-
-/* MOBILE */
-
-@media(max-width:900px){
-
-.sidebar{
-transform:translateX(-100%);
-}
-
-.sidebar.show{
-transform:translateX(0);
-}
-
-.main{
-margin-left:0;
-}
-
-.grid{
-grid-template-columns:1fr;
-}
-
-.search{
-width:170px;
-}
-
 }
 
 </style>
-
 </head>
-
 <body>
 
-<!-- SIDEBAR -->
-
-<div class="sidebar" id="sidebar">
-
-<div class="logo">
-🚀 BARASS
+<div class="sidebar">
+<h2>🚀 BARASS</h2>
+<a href="/dashboard">Dashboard</a>
+<a href="/logout">Logout</a>
 </div>
-
-<div class="menu-title">
-MAIN
-</div>
-
-<a href="/dashboard">📊 Dashboard</a>
-<a href="/orders">🧾 Orders</a>
-<a href="/notifications">🔔 Notifications</a>
-<a href="/messages">💬 Messages</a>
-
-<div class="menu-title">
-BUSINESS
-</div>
-
-<a href="#">📦 Inventory</a>
-<a href="#">📈 Analytics</a>
-<a href="#">🚚 Delivery</a>
-<a href="#">🤖 AI Assistant</a>
-
-<div class="menu-title">
-ACCOUNT
-</div>
-
-<a href="/profile">👤 Profile</a>
-<a href="/logout">🚪 Logout</a>
-
-</div>
-
-<!-- MAIN -->
 
 <div class="main">
 
-<!-- TOPBAR -->
+<h2>👋 Welcome ${user.businessName}</h2>
 
-<div class="topbar">
-
-<div class="left-top">
-
-<div class="menu-btn" onclick="toggleMenu()">
-☰
-</div>
-
-<input class="search" placeholder="Search...">
-
-</div>
-
-<div class="profile">
-
-<div>
-${user.businessName}
-</div>
-
-<div class="avatar">
-B
-</div>
-
-</div>
-
-</div>
-
-<div class="alert">
-🔥 BARASS AI BUSINESS ENGINE ACTIVE
-</div>
-
-<!-- STATS -->
+<h3>WhatsApp: ${WA.connected ? "🟢 Connected" : "🔴 Offline"}</h3>
 
 <div class="grid">
 
-<div class="card">
-<div class="big">${myProducts.length}</div>
-Products
-</div>
-
-<div class="card">
-<div class="big">${myOrders.length}</div>
-Orders
-</div>
-
-<div class="card">
-<div class="big">${notifications.length}</div>
-Notifications
-</div>
-
-<div class="card">
-<div class="big">99%</div>
-Automation
-</div>
+<div class="card">Products: ${myProducts.length}</div>
+<div class="card">Orders: ${DB.orders.length}</div>
+<div class="card">Notifications: ${DB.notifications.length}</div>
+<div class="card">Automation: 99%</div>
 
 </div>
-
-<!-- ADD PRODUCT -->
 
 <div class="box">
 
-<h2>Add Product</h2>
+<h2>📲 WhatsApp Pairing Code</h2>
+
+<button onclick="gen()">Generate Code</button>
+
+<h3 id="code">${WA.pairingCode || "Click generate"}</h3>
+
+<button onclick="copy()">Copy Code</button>
+
+</div>
+
+<div class="box">
+
+<h2>➕ Add Product</h2>
 
 <form method="POST" action="/add-product">
 
-<input name="name" placeholder="Product Name">
+<input name="name" placeholder="Product Name" required>
+<input name="price" placeholder="Price" required>
+<input name="stock" placeholder="Stock" required>
 
-<input name="price" placeholder="Price">
-
-<input name="category" placeholder="Category">
-
-<input name="brand" placeholder="Brand">
-
-<input name="color" placeholder="Color">
-
-<input name="size" placeholder="Size">
-
-<select name="stock">
-
-<option>in_stock</option>
-<option>out_of_stock</option>
-
-</select>
-
-<input name="restock" placeholder="Restock ETA">
-
-<button>Add Product</button>
+<button>Add</button>
 
 </form>
 
 </div>
 
-<!-- PRODUCTS -->
-
 <div class="box">
 
-<h2>Product Catalog</h2>
-
-<table>
-
-<tr>
-<th>Name</th>
-<th>Price</th>
-<th>Stock</th>
-<th>Brand</th>
-</tr>
+<h2>📦 Products</h2>
 
 ${myProducts.map(p=>`
-<tr>
-<td>${p.name}</td>
-<td>${p.price}</td>
-<td>${p.stock}</td>
-<td>${p.brand}</td>
-</tr>
-`).join("")}
-
-</table>
-
-</div>
-
-<!-- AI CHAT -->
-
-<div class="box">
-
-<h2>AI Auto Reply Preview</h2>
-
-<div class="activity">
-🤖 Customer: Je bidhaa ipo?
-</div>
-
-<div class="activity">
-🧠 AI: Ndiyo, bidhaa ipo kwenye stock ya ${user.businessName}.
-</div>
-
-</div>
-
-<!-- ACTIVITY -->
-
-<div class="box">
-
-<h2>System Activity</h2>
-
-${activities.map(a=>`
-<div class="activity">
-⚡ ${a}
-</div>
+<div>${p.name} - ${p.price} - Stock: ${p.stock}</div>
 `).join("")}
 
 </div>
@@ -855,168 +370,62 @@ ${activities.map(a=>`
 
 <script>
 
-function toggleMenu(){
+function gen(){
+fetch("/generate-code")
+.then(r=>r.json())
+.then(d=>{
+document.getElementById("code").innerText = d.code;
+});
+}
 
-document
-.getElementById("sidebar")
-.classList.toggle("hide");
-
+function copy(){
+navigator.clipboard.writeText(document.getElementById("code").innerText);
+alert("Copied");
 }
 
 </script>
 
 </body>
 </html>
-
 `);
+
+});
+
+/* ================= GENERATE CODE (SAFE) ================= */
+
+app.get("/generate-code", auth, (req,res)=>{
+
+WA.pairingCode = "BARASS-" + Math.floor(100000 + Math.random()*900000);
+
+res.json({ code: WA.pairingCode });
 
 });
 
 /* ================= ADD PRODUCT ================= */
 
-app.post("/add-product",auth,(req,res)=>{
+app.post("/add-product", auth, (req,res)=>{
 
 const user = req.session.user;
 
-products.push({
-
+DB.products.push({
 owner:user.id,
-
 name:req.body.name,
 price:req.body.price,
-category:req.body.category,
-brand:req.body.brand,
-color:req.body.color,
-size:req.body.size,
-
-stock:req.body.stock,
-restock:req.body.restock
-
+stock:req.body.stock
 });
-
-notifications.push("📦 New product added");
-activities.push("Product uploaded");
 
 res.redirect("/dashboard");
-
-});
-
-/* ================= ORDERS ================= */
-
-app.get("/orders",auth,(req,res)=>{
-
-const user=req.session.user;
-
-const myOrders =
-orders.filter(o=>o.owner===user.id);
-
-res.send(`
-
-<h1>🧾 Orders</h1>
-
-<ul>
-
-${myOrders.map(o=>`
-<li>
-${o.id} - ${o.status}
-</li>
-`).join("")}
-
-</ul>
-
-<br>
-
-<a href="/dashboard">← Back</a>
-
-`);
-
-});
-
-/* ================= PROFILE ================= */
-
-app.get("/profile",auth,(req,res)=>{
-
-const user=req.session.user;
-
-res.send(`
-
-<h1>👤 Business Profile</h1>
-
-<p><b>ID:</b> ${user.id}</p>
-
-<p><b>Business:</b> ${user.businessName}</p>
-
-<p><b>Type:</b> ${user.businessType}</p>
-
-<p><b>Phone:</b> ${user.phone}</p>
-
-<br>
-
-<a href="/dashboard">← Back</a>
-
-`);
-
-});
-
-/* ================= NOTIFICATIONS ================= */
-
-app.get("/notifications",auth,(req,res)=>{
-
-res.send(`
-
-<h1>🔔 Notifications</h1>
-
-<ul>
-
-${notifications.map(n=>`
-<li>${n}</li>
-`).join("")}
-
-</ul>
-
-<br>
-
-<a href="/dashboard">← Back</a>
-
-`);
-
-});
-
-/* ================= MESSAGES ================= */
-
-app.get("/messages",auth,(req,res)=>{
-
-res.send(`
-
-<h1>💬 Communication Center</h1>
-
-<p>✔ AI Replies</p>
-<p>✔ Dynamic Responses</p>
-<p>✔ Customer Automation</p>
-
-<br>
-
-<a href="/dashboard">← Back</a>
-
-`);
 
 });
 
 /* ================= LOGOUT ================= */
 
 app.get("/logout",(req,res)=>{
-
-req.session.destroy(()=>{
-res.redirect("/");
-});
-
+req.session.destroy(()=>res.redirect("/"));
 });
 
 /* ================= SERVER ================= */
 
 app.listen(3000,()=>{
-
-console.log("🚀 BARASS AI SAAS RUNNING");
-console.log("🌐 http://localhost:3000");
-
+console.log("🚀 BARASS FINAL SYSTEM RUNNING");
 });
